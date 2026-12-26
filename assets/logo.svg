@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="gvShield" x1="20" y1="14" x2="108" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1F6FEB" />
+      <stop offset="100%" stop-color="#0E4429" />
+    </linearGradient>
+    <linearGradient id="gvRim" x1="20" y1="14" x2="108" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#79C0FF" />
+      <stop offset="100%" stop-color="#56D364" />
+    </linearGradient>
+  </defs>
+  <!-- 10% empty margin baked in: shield spans x=20..108, y=14..114 -->
+  <path
+    d="M64 14L22 30.5V62.5C22 89.2 40.3 108.9 64 114C87.7 108.9 106 89.2 106 62.5V30.5L64 14Z"
+    fill="url(#gvShield)"
+    stroke="url(#gvRim)"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+  <!-- Padlock body -->
+  <rect x="44" y="59" width="40" height="30" rx="7" fill="#FFFFFF" />
+  <!-- Padlock shackle -->
+  <path
+    d="M52 59V48.5C52 41.6 57.4 36 64 36C70.6 36 76 41.6 76 48.5V59"
+    stroke="#FFFFFF"
+    stroke-width="6.5"
+    stroke-linecap="round"
+  />
+  <!-- Git branch glyph inside lock -->
+  <circle cx="57" cy="70" r="3.4" fill="#1F6FEB" />
+  <circle cx="71" cy="70" r="3.4" fill="#1A7F37" />
+  <circle cx="57" cy="81" r="3.4" fill="#1F6FEB" />
+  <path d="M57 73.4V77.6M71 73.4C71 77.6 64 78.2 59.5 79.8" stroke="#1F2328" stroke-width="2.6" stroke-linecap="round" />
+</svg>

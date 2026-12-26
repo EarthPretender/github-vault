@@ -1,0 +1,18 @@
+{
+  "name": "github-vault",
+  "displayName": "GitHub 保险箱",
+  "version": "1.1.0",
+  "description": "把 GitHub 钥匙安全存在本机加密保险箱里，AI 看不到密码，但可以放心帮你管理项目、文件、问题单、发布版本，以及安全同步私有项目代码。",
+  "author": {
+    "name": "EarthPretender",
+    "url": "https://github.com/EarthPretender"
+  },
+  "homepage": "https://github.com/EarthPretender/github-vault",
+  "repository": "https://github.com/EarthPretender/github-vault",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "打开 GitHub 保险箱，帮我检查钥匙有没有连上",
+    "看看我最近更新了哪些 GitHub 项目，有没有待处理的反馈",
+    "把当前目录的代码安全同步到我的 GitHub 私有项目"
+  ]
+}

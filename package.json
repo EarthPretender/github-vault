@@ -1,0 +1,28 @@
+{
+  "name": "github-vault",
+  "version": "1.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Zero-exposure GitHub asset management plugin for Antigravity with Windows DPAPI vault, MCP App settings panel, high-risk confirmation guard, and leak-free local Git sync.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EarthPretender/github-vault.git"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "install-local": "node scripts/build.mjs && node scripts/install-local.mjs",
+    "test": "node --test tests/security.test.mjs",
+    "verify-ui": "node scripts/render-ui-preview.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.0.1",
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "blakejs": "^1.2.1",
+    "tweetnacl": "^1.0.3",
+    "undici": "^7.10.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.4"
+  }
+}

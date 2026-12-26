@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub 保险箱</title>
+    <style>/*__INLINE_CSS__*/</style>
+  </head>
+  <body>
+    <div id="app" class="gv-shell">
+      <header class="gv-header">
+        <div class="gv-brand">
+          <div class="gv-logo" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+              <path
+                d="M16 3L5.5 7.4V15.5C5.5 22.1 10 27.6 16 29.5C22 27.6 26.5 22.1 26.5 15.5V7.4L16 3Z"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linejoin="round"
+              />
+              <rect x="11.5" y="14.5" width="9" height="7" rx="1.8" stroke="currentColor" stroke-width="2" />
+              <path d="M13.5 14.5V12.2C13.5 10.8 14.6 9.7 16 9.7C17.4 9.7 18.5 10.8 18.5 12.2V14.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="gv-brand-text">
+            <h1>GitHub 保险箱</h1>
+            <p class="gv-subtitle">把 GitHub 钥匙存在这里，AI 帮你干活但看不到密码</p>
+          </div>
+        </div>
+        <div id="header-badge" class="gv-pill gv-pill-muted">读取中…</div>
+      </header>
+
+      <nav class="gv-tabs" role="tablist" aria-label="功能分页">
+        <button class="gv-tab active" role="tab" aria-selected="true" data-tab="key" id="tab-btn-key">账号钥匙</button>
+        <button class="gv-tab" role="tab" aria-selected="false" data-tab="policy" id="tab-btn-policy">安全与显示</button>
+        <button class="gv-tab" role="tab" aria-selected="false" data-tab="secret" id="tab-btn-secret">项目密码</button>
+        <button class="gv-tab" role="tab" aria-selected="false" data-tab="audit" id="tab-btn-audit">操作记录</button>
+      </nav>
+
+      <div id="toast" class="gv-toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- TAB 1: ACCOUNT KEY -->
+      <section class="gv-panel active" id="panel-key" role="tabpanel" aria-labelledby="tab-btn-key">
+        <div class="gv-card" id="status-card">
+          <div class="gv-card-head">
+            <div class="gv-title-with-tip">
+              <h2>连接状态</h2>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="这里显示钥匙是否能正常连上 GitHub、对应哪个账号，以及今天还剩多少次操作额度。"
+                aria-label="连接状态说明"
+              >i</button>
+            </div>
+            <div class="gv-btn-with-tip">
+              <button type="button" class="gv-btn gv-btn-secondary gv-btn-sm" id="btn-test-token">检查连接</button>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="立即向 GitHub 发一次轻查询，确认钥匙没有过期、网络和代理都正常。不会改动你任何项目。"
+                aria-label="检查连接说明"
+              >?</button>
+            </div>
+          </div>
+          <div id="vault-status-body" class="gv-status-grid"></div>
+        </div>
+
+        <div class="gv-card">
+          <div class="gv-card-head">
+            <div class="gv-title-with-tip">
+              <h2>保存或更换 GitHub 钥匙</h2>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="GitHub 钥匙（也叫访问令牌 / Token）相当于专门给工具用的登录凭据。你在这里贴好后，它会直接加密存到本机，AI 既看不见也读不到。"
+                aria-label="保存钥匙说明"
+              >i</button>
+            </div>
+            <span class="gv-chip gv-chip-info">AI 看不到这里</span>
+          </div>
+          <p class="gv-help">
+            把从 GitHub 复制来的钥匙粘到下面，点保存就行。存好后输入框会立刻清空，之后不再显示明文。
+          </p>
+          <div class="gv-input-row">
+            <input
+              id="input-token"
+              type="password"
+              class="gv-input gv-mono"
+              placeholder="粘贴以 github_pat_ 或 ghp_ 开头的钥匙"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+            />
+            <button type="button" class="gv-btn gv-btn-ghost" id="btn-toggle-token-vis" aria-label="显示或隐藏刚粘贴的内容">显示</button>
+          </div>
+          <div class="gv-actions-row">
+            <div class="gv-btn-with-tip">
+              <button type="button" class="gv-btn gv-btn-primary" id="btn-save-token">加密保存并检查</button>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="用这台电脑当前 Windows 账号自带的加密功能存盘，并顺手测试能不能连上 GitHub。换一把新钥匙直接覆盖即可。"
+                aria-label="加密保存说明"
+              >?</button>
+            </div>
+            <div class="gv-btn-with-tip">
+              <button type="button" class="gv-btn gv-btn-danger-outline" id="btn-clear-token">清空钥匙</button>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="彻底删掉电脑里保存的加密钥匙。删完后 AI 就不能再替你访问 GitHub，直到你重新保存一把。"
+                aria-label="清空钥匙说明"
+              >?</button>
+            </div>
+            <span id="clear-confirm-wrap" class="gv-inline-confirm hidden">
+              <span class="gv-confirm-text">确定清空吗？</span>
+              <button type="button" class="gv-btn gv-btn-danger gv-btn-sm" id="btn-clear-confirm-yes">确定</button>
+              <button type="button" class="gv-btn gv-btn-ghost gv-btn-sm" id="btn-clear-confirm-no">取消</button>
+            </span>
+          </div>
+          <div class="gv-links-row">
+            <span class="gv-muted">还没有钥匙？去 GitHub 领一把：</span>
+            <button type="button" class="gv-link-btn" id="link-fine-grained">细粒度钥匙（推荐）</button>
+            <button
+              type="button"
+              class="gv-help-btn"
+              data-tip="新手首选：可以精确勾选只允许操作哪几个项目、给哪些权限，并设置到期时间，安全又好管理。"
+              aria-label="细粒度钥匙说明"
+            >?</button>
+            <span class="gv-sep">·</span>
+            <button type="button" class="gv-link-btn" id="link-classic">传统钥匙</button>
+            <button
+              type="button"
+              class="gv-help-btn"
+              data-tip="GitHub 的老款全能钥匙，配置省事、支持所有冷门功能，但权限范围比较宽，建议勾上需要用到的权限就行。"
+              aria-label="传统钥匙说明"
+            >?</button>
+          </div>
+        </div>
+
+        <div class="gv-note-bar">
+          <span>钥匙只在本机加密保存，不进聊天记录，也只连 GitHub 官网。</span>
+          <button
+            type="button"
+            class="gv-help-btn"
+            data-tip="你的钥匙不会出现在对话里，也不会写进项目文件；向 GitHub 之外的网站下载文件时会自动去掉登录凭据；哪怕报错日志里碰巧带出钥匙，也会被自动抹掉。"
+            aria-label="安全保护细节说明"
+          >i</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: SAFETY & PLACEMENT -->
+      <section class="gv-panel" id="panel-policy" role="tabpanel" aria-labelledby="tab-btn-policy">
+        <div class="gv-card">
+          <div class="gv-card-head">
+            <div class="gv-title-with-tip">
+              <h2>入口放在哪</h2>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="决定反重力首页左侧栏里要不要常驻「GitHub 保险箱」。反重力目前不开放往软件总设置左侧加独立栏目，收起首页入口后，你依然可以从插件页、对话右侧的 + 号菜单，或者直接让 AI 帮你打开这个页面。"
+                aria-label="入口显示位置说明"
+              >?</button>
+            </div>
+          </div>
+          <p class="gv-help">如果嫌首页左边栏图标多，可以把它收起来；随时都能改回来。</p>
+          <div class="gv-radio-row" role="radiogroup" aria-label="插件入口显示位置">
+            <label class="gv-radio-chip">
+              <input type="radio" name="ui-placement" value="sidebar" id="radio-place-sidebar" checked />
+              <span>显示在首页左侧栏（方便随时点开）</span>
+            </label>
+            <label class="gv-radio-chip">
+              <input type="radio" name="ui-placement" value="aux_only" id="radio-place-aux" />
+              <span>隐藏首页左侧入口（只在侧边栏与插件里打开）</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="gv-card">
+          <h2>平时怎么管权限</h2>
+          <div class="gv-switch-item">
+            <div class="gv-switch-meta">
+              <div class="gv-title-with-tip">
+                <span class="gv-switch-title">只看、不改（只读模式）</span>
+                <button
+                  type="button"
+                  class="gv-help-btn"
+                  data-tip="打开后，AI 只能帮你查看项目、读代码、把代码下载到电脑上；只要试图修改文件、发评论、新建项目或上传代码，都会被直接拦下。只让 AI 检查代码时很好用。"
+                  aria-label="只读模式说明"
+                >?</button>
+              </div>
+              <div class="gv-switch-desc">打开后拦住所有修改和上传，只允许查看和拉取。</div>
+            </div>
+            <label class="gv-toggle" aria-label="切换只读模式">
+              <input type="checkbox" id="toggle-readonly" />
+              <span class="gv-toggle-track"></span>
+            </label>
+          </div>
+
+          <div class="gv-divider"></div>
+
+          <div class="gv-switch-item">
+            <div class="gv-switch-meta">
+              <div class="gv-title-with-tip">
+                <span class="gv-switch-title">只管我自己的项目</span>
+                <button
+                  type="button"
+                  class="gv-help-btn"
+                  data-tip="打开后，AI 只能操作你个人账号名下的项目。如果你想让 AI 帮别人的开源项目提建议、点星或协作，关掉这个开关就行。"
+                  aria-label="只管自己项目说明"
+                >?</button>
+              </div>
+              <div class="gv-switch-desc">防止误改别人或外部团队的项目。</div>
+            </div>
+            <label class="gv-toggle" aria-label="切换只管我自己的项目">
+              <input type="checkbox" id="toggle-own-only" />
+              <span class="gv-toggle-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="gv-card">
+          <div class="gv-card-head">
+            <div class="gv-title-with-tip">
+              <h2>重点保护的项目</h2>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="把不想被轻易改动的项目加到这里。怎么看项目名：打开它在 GitHub 的网页，网址最后两段就是「用户名/项目名」。填「用户名/*」可一次保护该名下所有项目。"
+                aria-label="重点保护项目说明"
+              >?</button>
+            </div>
+            <div class="gv-btn-with-tip">
+              <button type="button" class="gv-btn gv-btn-secondary gv-btn-sm" id="btn-load-my-repos">从我的项目里选</button>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="直接拉出你账号下最近用过的项目，点一下就能加入或移出保护名单，不用自己手打名字。"
+                aria-label="从我的项目里选说明"
+              >?</button>
+            </div>
+          </div>
+
+          <div class="gv-radio-row" role="radiogroup" aria-label="重点保护项目的处理方式">
+            <label class="gv-radio-chip">
+              <input type="radio" name="protected-mode" value="confirm" id="radio-mode-confirm" checked />
+              <span>改动前弹窗让我确认</span>
+            </label>
+            <label class="gv-radio-chip">
+              <input type="radio" name="protected-mode" value="block" id="radio-mode-block" />
+              <span>一律不准 AI 改动</span>
+            </label>
+          </div>
+
+          <div class="gv-input-row">
+            <input
+              id="input-protected-repo"
+              type="text"
+              class="gv-input gv-mono"
+              placeholder="输入 用户名/项目名，如 xiaoming/my-app"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="gv-btn gv-btn-primary" id="btn-add-protected">加入</button>
+          </div>
+
+          <div id="protected-repos-list" class="gv-tags-wrap"></div>
+
+          <div id="repo-picker-box" class="gv-picker hidden">
+            <div class="gv-picker-head">
+              <span>点一下项目即可加入或取消保护</span>
+              <button type="button" class="gv-btn gv-btn-ghost gv-btn-sm" id="btn-close-picker">收起</button>
+            </div>
+            <div id="repo-picker-items" class="gv-picker-list"></div>
+          </div>
+        </div>
+
+        <div class="gv-note-bar">
+          <span>遇到删项目、私密改公开、强行覆盖代码、删分支或改权限等危险操作，系统一定会弹窗让你亲手点「同意」，且不能勾「以后不再提醒」。</span>
+        </div>
+      </section>
+
+      <!-- TAB 3: DIRECT REPO SECRET UPLOAD -->
+      <section class="gv-panel" id="panel-secret" role="tabpanel" aria-labelledby="tab-btn-secret">
+        <div class="gv-card">
+          <div class="gv-card-head">
+            <div class="gv-title-with-tip">
+              <h2>帮项目存第三方密码</h2>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="有些项目在 GitHub 上自动打包或发布时，需要用到服务器密码、外部接口钥匙等保密信息（GitHub 里叫 Actions Secret）。在这里填好会直接在你电脑上加密并传给 GitHub，不用在聊天框里告诉 AI。"
+                aria-label="项目密码说明"
+              >i</button>
+            </div>
+            <span class="gv-chip gv-chip-info">不经过聊天框</span>
+          </div>
+          <p class="gv-help">
+            如果平时只管代码和文件，这一页可以不管；只有项目自动部署要存保密信息时才用得到。
+          </p>
+
+          <div class="gv-form-stack">
+            <label class="gv-field">
+              <span class="gv-title-with-tip">
+                <span>目标项目</span>
+                <button
+                  type="button"
+                  class="gv-help-btn"
+                  data-tip="按「用户名/项目名」填写，例如 xiaoming/my-app。可以在项目 GitHub 网页的网址栏里直接看到。"
+                  aria-label="目标项目格式说明"
+                >?</button>
+              </span>
+              <input id="input-secret-repo" type="text" class="gv-input gv-mono" placeholder="用户名/项目名" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="gv-field">
+              <span class="gv-title-with-tip">
+                <span>密码名称</span>
+                <button
+                  type="button"
+                  class="gv-help-btn"
+                  data-tip="给这条保密信息起个代号，只能用英文字母、数字和下划线（不能用中文或空格），要和项目脚本里写的名字一致。"
+                  aria-label="密码名称规则说明"
+                >?</button>
+              </span>
+              <input id="input-secret-name" type="text" class="gv-input gv-mono" placeholder="例如 DEPLOY_KEY" autocomplete="off" spellcheck="false" />
+            </label>
+            <label class="gv-field">
+              <span>密码内容（传完立刻清空输入框）</span>
+              <input id="input-secret-value" type="password" class="gv-input gv-mono" placeholder="粘贴要存给这个项目的密码或密钥" autocomplete="off" spellcheck="false" />
+            </label>
+            <div class="gv-actions-row">
+              <div class="gv-btn-with-tip">
+                <button type="button" class="gv-btn gv-btn-primary" id="btn-upload-secret">加密存到 GitHub</button>
+                <button
+                  type="button"
+                  class="gv-help-btn"
+                  data-tip="会先向 GitHub 拿这个项目的专属加密锁，在本地把密码锁好后再传过去，全程不留记录。"
+                  aria-label="加密上传说明"
+                >?</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: ACTIVITY LOG -->
+      <section class="gv-panel" id="panel-audit" role="tabpanel" aria-labelledby="tab-btn-audit">
+        <div class="gv-card">
+          <div class="gv-card-head">
+            <div class="gv-title-with-tip">
+              <h2>操作记录</h2>
+              <button
+                type="button"
+                class="gv-help-btn"
+                data-tip="记录 AI 通过本插件对 GitHub 做过的每一步操作和结果，只保存在你电脑本地，绝不记录任何密码或钥匙。"
+                aria-label="操作记录说明"
+              >i</button>
+            </div>
+            <div class="gv-head-actions">
+              <button type="button" class="gv-btn gv-btn-secondary gv-btn-sm" id="btn-refresh-audit">刷新</button>
+              <button type="button" class="gv-btn gv-btn-danger-outline gv-btn-sm" id="btn-clear-audit">清空</button>
+              <span id="audit-confirm-wrap" class="gv-inline-confirm hidden">
+                <button type="button" class="gv-btn gv-btn-danger gv-btn-sm" id="btn-audit-confirm-yes">确定清空</button>
+                <button type="button" class="gv-btn gv-btn-ghost gv-btn-sm" id="btn-audit-confirm-no">取消</button>
+              </span>
+            </div>
+          </div>
+
+          <div class="gv-filter-row" id="audit-filters">
+            <button type="button" class="gv-filter-pill active" data-filter="all">全部</button>
+            <button type="button" class="gv-filter-pill" data-filter="write">改动记录</button>
+            <button type="button" class="gv-filter-pill" data-filter="blocked">被拦下或出错</button>
+          </div>
+
+          <div id="audit-list" class="gv-audit-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Single-instance viewport-clamped hover tooltip -->
+    <div id="gv-tooltip" class="gv-tooltip hidden" role="tooltip"></div>
+
+    <script type="module">/*__INLINE_JS__*/</script>
+  </body>
+</html>
