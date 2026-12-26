@@ -1,6 +1,6 @@
 {
   "name": "github-vault",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "type": "module",
   "license": "MIT",
   "description": "Zero-exposure GitHub asset management plugin for Antigravity with Windows DPAPI vault, MCP App settings panel, high-risk confirmation guard, and leak-free local Git sync.",

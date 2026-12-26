@@ -1,7 +1,7 @@
 {
   "name": "github-vault",
   "displayName": "GitHub 保险箱",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "description": "把 GitHub 钥匙安全存在本机加密保险箱里，AI 看不到密码，但可以放心帮你管理项目、文件、问题单、发布版本，以及安全同步私有项目代码。",
   "author": {
     "name": "EarthPretender",
